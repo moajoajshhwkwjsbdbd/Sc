@@ -1,0 +1,219 @@
+-- Services
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+-- GUI setup
+local gui = Instance.new("ScreenGui")
+gui.Name = "SkyHub"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local scaleValue = 1
+
+-- Main frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromScale(0.4, 0.5)
+frame.Position = UDim2.fromScale(0.3, 0.25)
+frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = frame
+
+-- Header
+local header = Instance.new("Frame")
+header.Size = UDim2.fromScale(1, 0.15)
+header.Position = UDim2.fromScale(0, 0)
+header.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+header.Parent = frame
+
+local headerCorner = Instance.new("UICorner")
+headerCorner.CornerRadius = UDim.new(0, 12)
+headerCorner.Parent = header
+
+-- Header icon
+local icon = Instance.new("ImageLabel")
+icon.Size = UDim2.fromScale(0.12, 0.8)
+icon.Position = UDim2.fromScale(0.02, 0.1)
+icon.BackgroundTransparency = 1
+icon.Image = "rbxassetid://7074764" -- Epic Face
+icon.ScaleType = Enum.ScaleType.Fit
+icon.Parent = header
+
+-- Header text
+local headerText = Instance.new("TextLabel")
+headerText.Size = UDim2.fromScale(0.7, 1)
+headerText.Position = UDim2.fromScale(0.15, 0)
+headerText.BackgroundTransparency = 1
+headerText.Text = "Sky Hub"
+headerText.Font = Enum.Font.GothamBold
+headerText.TextSize = 20
+headerText.TextColor3 = Color3.fromRGB(255, 255, 255)
+headerText.TextXAlignment = Enum.TextXAlignment.Left
+headerText.Parent = header
+
+-- Close button
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.fromScale(0.15, 1)
+closeButton.Position = UDim2.fromScale(0.85, 0)
+closeButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+closeButton.Text = "X"
+closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.Font = Enum.Font.GothamBold
+closeButton.TextSize = 20
+closeButton.BorderSizePixel = 0
+closeButton.Parent = header
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = closeButton
+
+-- TextBox for Lua code
+local textbox = Instance.new("TextBox")
+textbox.Size = UDim2.fromScale(0.95, 0.6)
+textbox.Position = UDim2.fromScale(0.025, 0.2)
+textbox.ClearTextOnFocus = false
+textbox.TextWrapped = true
+textbox.TextXAlignment = Enum.TextXAlignment.Left
+textbox.TextYAlignment = Enum.TextYAlignment.Top
+textbox.Font = Enum.Font.Code
+textbox.TextSize = 16
+textbox.Text = "-- Type Lua code here"
+textbox.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+textbox.TextColor3 = Color3.fromRGB(255, 255, 255)
+textbox.Parent = frame
+
+local textboxCorner = Instance.new("UICorner")
+textboxCorner.CornerRadius = UDim.new(0, 8)
+textboxCorner.Parent = textbox
+
+-- Buttons helper
+local function makeButton(text, position)
+	local button = Instance.new("TextButton")
+	button.Size = UDim2.fromScale(0.28, 0.12)
+	button.Position = position
+	button.Text = text
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 16
+	button.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+	button.TextColor3 = Color3.fromRGB(255, 255, 255)
+	button.BorderSizePixel = 0
+	button.Parent = frame
+
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 8)
+	c.Parent = button
+
+	return button
+end
+
+local exeButton = makeButton("Exe", UDim2.fromScale(0.02, 0.85))
+local clearButton = makeButton("Clear", UDim2.fromScale(0.35, 0.85))
+local injectButton = makeButton("Inject", UDim2.fromScale(0.68, 0.85))
+
+local injected = false
+injectButton.MouseButton1Click:Connect(function()
+	injected = not injected
+	injectButton.Text = injected and "Injected" or "Inject"
+end)
+
+-- Clear textbox
+clearButton.MouseButton1Click:Connect(function()
+	textbox.Text = ""
+end)
+
+-- Lush-style executor
+exeButton.MouseButton1Click:Connect(function()
+	if not injected then return end
+	local code = textbox.Text
+	if code == "" then return end
+
+	local success, result = pcall(function()
+		local func, err = loadstring(code)
+		if not func then
+			error(err)
+		end
+		return func()
+	end)
+
+	if success then
+		print("[Sky Hub] ✅ Executed:", result)
+	else
+		warn("[Sky Hub] ❌ Error:", result)
+	end
+end)
+
+-- Open button
+local openButton = Instance.new("TextButton")
+openButton.Size = UDim2.fromScale(0.12, 0.06)
+openButton.Position = UDim2.fromScale(0.45, 0.45)
+openButton.Text = "Open Sky Hub"
+openButton.Font = Enum.Font.GothamBold
+openButton.TextSize = 16
+openButton.BackgroundColor3 = Color3.fromRGB(50, 150, 250)
+openButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+openButton.BorderSizePixel = 0
+openButton.Visible = false
+openButton.Parent = gui
+
+local openCorner = Instance.new("UICorner")
+openCorner.CornerRadius = UDim.new(0, 8)
+openCorner.Parent = openButton
+
+-- Close/Open functionality
+closeButton.MouseButton1Click:Connect(function()
+	frame.Visible = false
+	openButton.Visible = true
+end)
+
+openButton.MouseButton1Click:Connect(function()
+	frame.Visible = true
+	openButton.Visible = false
+end)
+
+-- Dragging main frame
+local dragging, dragStart, startPos
+header.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+	end
+end)
+header.InputEnded:Connect(function(input) dragging = false end)
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStart
+		frame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+-- Dragging open button
+local draggingOpen, dragStartOpen, startPosOpen
+openButton.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		draggingOpen = true
+		dragStartOpen = input.Position
+		startPosOpen = openButton.Position
+	end
+end)
+openButton.InputEnded:Connect(function(input) draggingOpen = false end)
+UserInputService.InputChanged:Connect(function(input)
+	if draggingOpen and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStartOpen
+		openButton.Position = UDim2.new(
+			startPosOpen.X.Scale,
+			startPosOpen.X.Offset + delta.X,
+			startPosOpen.Y.Scale,
+			startPosOpen.Y.Offset + delta.Y
+		)
+	end
+end)
